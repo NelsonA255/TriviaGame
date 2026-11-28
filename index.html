@@ -26,9 +26,71 @@
         <button id="trueBtn" class="btn true" type="button" aria-pressed="false">True</button>
         <button id="falseBtn" class="btn false" type="button" aria-pressed="false">False</button>
       </div>
+    </section>
   </main>
 
   <script>
+
+    // Get trivia questions from the API and save them in local storage
+    const getQuestionsAndLoadLocalStorage = async () => {
+      let { data } = await axios.get("https://opentdb.com/api.php?amount=10&type=boolean");
+
+      // Convert the questions into a string and store them
+      localStorage.setItem("trivia", JSON.stringify(data.results));
+    };
+
+    // Retrieve a question from local storage and display it
+    const getQuestionFromStorage = async () => {
+
+      // Check if trivia questions exist in local storage
+      // If no questions exist, fetch a new batch from the API
+      if (!localStorage.getItem("trivia")) {
+        await getQuestionsAndLoadLocalStorage();
+      }
+
+      // Retrieve the stored questions and convert them into an array
+      let questions = JSON.parse(localStorage.getItem("trivia"));
+
+      // Remove the last question and extract its text and correct answer
+      let { question, correct_answer } = questions.pop();
+
+      // Remove the storage key if no questions remain
+      // Otherwise, save the remaining questions in local storage
+      if (questions.length <= 0) {
+        localStorage.removeItem("trivia");
+      } else {
+        localStorage.setItem("trivia", JSON.stringify(questions));
+      }
+
+      // Store the correct answer in session storage
+      sessionStorage.setItem("correctAnswer", correct_answer);
+
+      // Display the question using jQuery
+      $("#question").html(question);
+    };
+
+    // Check whether the user selected the correct answer
+    const checkAnswer = (e) => {
+
+      // Compare the clicked button text with the stored correct answer
+      if (e.target.innerText === sessionStorage.getItem("correctAnswer")) {
+        alert("Correct!");
+
+        // Load the next question after a correct answer
+        getQuestionFromStorage();
+      } else {
+
+        // Allow the user to try again if the answer is incorrect
+        alert("Try again");
+      }
+    };
+
+    // Add click event handlers to the True and False buttons
+    $("#trueBtn").click(checkAnswer);
+    $("#falseBtn").click(checkAnswer);
+
+    // Automatically load a trivia question when the page is ready
+    $("body").ready(getQuestionFromStorage);
 
   </script>
 </body>
