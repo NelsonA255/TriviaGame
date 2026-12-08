@@ -79,3 +79,7 @@ You must:
 * `sessionStorage` → Stores only the current correct answer.
   Clears when the tab is closed.
 
+## Deployment
+
+This Trivia Game is hosted using GitHub Pages as part of the IS-5750 Week 15 deployment assignment.
+
